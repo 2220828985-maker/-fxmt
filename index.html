@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>星座性格测试 - 真实关系分析</title>
+	<style>
+		* {
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box;
+		}
+
+		body {
+			font-family: 'Microsoft YaHei', Arial, sans-serif;
+			background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+			min-height: 100vh;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			padding: 20px;
+			color: #333;
+		}
+
+		.container {
+			background: rgba(255, 255, 255, 0.95);
+			border-radius: 20px;
+			box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+			max-width: 800px;
+			width: 100%;
+			padding: 40px;
+			text-align: center;
+			backdrop-filter: blur(10px);
+		}
+
+		.header {
+			margin-bottom: 40px;
+		}
+
+		.header h1 {
+			font-size: 2.8em;
+			margin-bottom: 20px;
+			background: linear-gradient(45deg, #667eea, #764ba2);
+			-webkit-background-clip: text;
+			-webkit-text-fill-color: transparent;
+			text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+		}
+
+		.header p {
+			color: #666;
+			font-size: 1.2em;
+			line-height: 1.6;
+		}
+
+		.constellation-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+			gap: 20px;
+			margin: 40px 0;
+		}
+
+		.constellation-card {
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			color: white;
+			padding: 20px 10px;
+			border-radius: 15px;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			text-align: center;
+			border: 2px solid transparent;
+		}
+
+		.constellation-card:hover {
+			transform: translateY(-5px);
+			box-shadow: 0 15px 30px rgba(102, 126, 234, 0.4);
+			border-color: #fff;
+		}
+
+		.constellation-card .symbol {
+			font-size: 2em;
+			margin-bottom: 10px;
+			display: block;
+		}
+
+		.constellation-card .name {
+			font-size: 1.1em;
+			font-weight: bold;
+			margin-bottom: 5px;
+		}
+
+		.constellation-card .date {
+			font-size: 0.8em;
+			opacity: 0.9;
+		}
+
+		.features {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+			gap: 20px;
+			margin: 30px 0;
+		}
+
+		.feature {
+			background: rgba(248, 249, 255, 0.8);
+			padding: 25px;
+			border-radius: 15px;
+			border-left: 4px solid #667eea;
+			backdrop-filter: blur(5px);
+		}
+
+		.feature h3 {
+			color: #333;
+			margin-bottom: 10px;
+			font-size: 1.3em;
+		}
+
+		.feature p {
+			color: #666;
+			font-size: 0.95em;
+		}
+
+		.start-btn {
+			background: linear-gradient(45deg, #667eea, #764ba2);
+			color: white;
+			border: none;
+			padding: 18px 50px;
+			font-size: 1.3em;
+			border-radius: 50px;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			margin: 20px 0;
+			box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+		}
+
+		.start-btn:hover {
+			transform: translateY(-3px);
+			box-shadow: 0 15px 30px rgba(102, 126, 234, 0.4);
+		}
+
+		.start-btn:disabled {
+			background: #ccc;
+			cursor: not-allowed;
+			transform: none;
+			box-shadow: none;
+		}
+
+		.test-container {
+			display: none;
+			text-align: left;
+		}
+
+		.progress-bar {
+			background: rgba(224, 224, 224, 0.5);
+			height: 10px;
+			border-radius: 5px;
+			margin: 20px 0;
+			overflow: hidden;
+		}
+
+		.progress {
+			background: linear-gradient(45deg, #667eea, #764ba2);
+			height: 100%;
+			width: 0%;
+			transition: width 0.3s ease;
+			border-radius: 5px;
+		}
+
+		.question-counter {
+			text-align: center;
+			color: #666;
+			margin-bottom: 20px;
+			font-size: 1.1em;
+		}
+
+		.question {
+			margin: 30px 0;
+			padding: 25px;
+			background: rgba(248, 249, 255, 0.8);
+			border-radius: 15px;
+			border-left: 4px solid #667eea;
+			backdrop-filter: blur(5px);
+		}
+
+		.question h3 {
+			color: #333;
+			margin-bottom: 20px;
+			font-size: 1.4em;
+			line-height: 1.5;
+		}
+
+		.options {
+			display: grid;
+			gap: 15px;
+		}
+
+		.option {
+			background: white;
+			border: 2px solid #e0e0e0;
+			padding: 18px;
+			border-radius: 12px;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			text-align: left;
+			font-size: 1.05em;
+		}
+
+		.option:hover {
+			border-color: #667eea;
+			background: #f0f4ff;
+			transform: translateX(5px);
+		}
+
+		.option.selected {
+			border-color: #667eea;
+			background: linear-gradient(45deg, #667eea, #764ba2);
+			color: white;
+			box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+		}
+
+		.result-container {
+			display: none;
+			text-align: center;
+		}
+
+		.constellation-result {
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			color: white;
+			padding: 40px;
+			border-radius: 20px;
+			margin: 20px 0;
+			box-shadow: 0 15px 30px rgba(102, 126, 234, 0.3);
+		}
+
+		.constellation-result .symbol {
+			font-size: 4em;
+			margin-bottom: 20px;
+			display: block;
+		}
+
+		.constellation-result .name {
+			font-size: 2.5em;
+			margin-bottom: 15px;
+			font-weight: bold;
+		}
+
+		.constellation-result .element {
+			font-size: 1.3em;
+			opacity: 0.9;
+			margin-bottom: 10px;
+		}
+
+		.result-description {
+			background: rgba(248, 249, 255, 0.8);
+			padding: 30px;
+			border-radius: 15px;
+			margin: 20px 0;
+			text-align: left;
+			backdrop-filter: blur(5px);
+		}
+
+		.result-description h3 {
+			color: #333;
+			margin-bottom: 15px;
+			font-size: 1.4em;
+		}
+
+		.result-description p {
+			color: #666;
+			line-height: 1.8;
+			margin-bottom: 15px;
+			font-size: 1.05em;
+		}
+
+		.traits-list {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+			gap: 15px;
+			margin: 20px 0;
+		}
+
+		.trait-item {
+			background: white;
+			padding: 15px;
+			border-radius: 10px;
+			border-left: 3px solid #667eea;
+			text-align: center;
+			font-weight: 500;
+		}
+
+		.matching-constellation {
+			background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%);
+			color: white;
+			padding: 30px;
+			border-radius: 20px;
+			margin: 20px 0;
+			text-align: center;
+			box-shadow: 0 10px 25px rgba(255, 107, 107, 0.3);
+		}
+
+		.matching-constellation h3 {
+			font-size: 1.8em;
+			margin-bottom: 20px;
+			text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+		}
+
+		.match-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+			gap: 15px;
+			margin-top: 20px;
+		}
+
+		.match-item {
+			background: rgba(255, 255, 255, 0.2);
+			padding: 15px;
+			border-radius: 12px;
+			text-align: center;
+			backdrop-filter: blur(5px);
+			border: 1px solid rgba(255, 255, 255, 0.3);
+		}
+
+		.match-item .symbol {
+			font-size: 2em;
+			margin-bottom: 8px;
+			display: block;
+		}
+
+		.match-item .name {
+			font-weight: bold;
+			margin-bottom: 5px;
+		}
+
+		.match-item .compatibility {
+			font-size: 0.9em;
+			opacity: 0.9;
+		}
+
+		.temperament-analysis {
+			background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+			color: white;
+			padding: 30px;
+			border-radius: 20px;
+			margin: 20px 0;
+			box-shadow: 0 10px 25px rgba(116, 185, 255, 0.3);
+		}
+
+		.temperament-analysis h3 {
+			font-size: 1.8em;
+			margin-bottom: 20px;
+			text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+		}
+
+		.temperament-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+			gap: 20px;
+			margin-top: 20px;
+		}
+
+		.temperament-item {
+			background: rgba(255, 255, 255, 0.2);
+			padding: 20px;
+			border-radius: 15px;
+			text-align: center;
+			backdrop-filter: blur(5px);
+			border: 1px solid rgba(255, 255, 255, 0.3);
+		}
+
+		.temperament-item .level {
+			font-size: 1.5em;
+			margin-bottom: 10px;
+			font-weight: bold;
+		}
+
+		.temperament-item .trait {
+			font-size: 1.1em;
+			margin-bottom: 8px;
+		}
+
+		.temperament-item .description {
+			font-size: 0.9em;
+			opacity: 0.9;
+			line-height: 1.4;
+		}
+
+		.warning {
+			background: rgba(255, 243, 205, 0.8);
+			border: 1px solid #ffeaa7;
+			color: #856404;
+			padding: 20px;
+			border-radius: 10px;
+			margin: 20px 0;
+			font-size: 0.95em;
+			backdrop-filter: blur(5px);
+		}
+
+		.selected-constellation {
+			border: 3px solid #fff !important;
+			box-shadow: 0 0 20px rgba(255, 255, 255, 0.5) !important;
+			transform: translateY(-5px) scale(1.05) !important;
+		}
+
+		/* 新增：真实匹配样式 */
+		.realistic-match {
+			background: linear-gradient(135deg, #a29bfe 0%, #6c5ce7 100%);
+			color: white;
+			padding: 30px;
+			border-radius: 20px;
+			margin: 20px 0;
+			box-shadow: 0 10px 25px rgba(162, 155, 254, 0.3);
+		}
+
+		.realistic-match h3 {
+			font-size: 1.8em;
+			margin-bottom: 20px;
+			text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+		}
+
+		.match-pairs {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+			gap: 20px;
+			margin-top: 20px;
+		}
+
+		.match-pair {
+			background: rgba(255, 255, 255, 0.2);
+			padding: 20px;
+			border-radius: 15px;
+			backdrop-filter: blur(5px);
+		}
+
+		.match-pair .pair-title {
+			font-weight: bold;
+			font-size: 1.2em;
+			margin-bottom: 10px;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+
+		.match-pair .pair-desc {
+			font-size: 0.95em;
+			line-height: 1.6;
+			opacity: 0.9;
+			margin-bottom: 10px;
+		}
+
+		.challenge-points {
+			background: rgba(231, 76, 60, 0.2);
+			border-left: 4px solid #e74c3c;
+			padding: 15px;
+			margin: 10px 0;
+			border-radius: 8px;
+		}
+
+		.challenge-points strong {
+			color: #e74c3c;
+		}
+
+		.growth-advice {
+			background: rgba(46, 204, 113, 0.2);
+			border-left: 4px solid #2ecc71;
+			padding: 15px;
+			margin: 10px 0;
+			border-radius: 8px;
+		}
+
+		.growth-advice strong {
+			color: #27ae60;
+		}
+
+		.match-note {
+			margin-top: 20px;
+			padding: 15px;
+			background: rgba(255, 255, 255, 0.2);
+			border-radius: 10px;
+			font-size: 0.9em;
+			line-height: 1.6;
+		}
+
+		@media (max-width: 600px) {
+			.container {
+				padding: 20px;
+			}
+			
+			.header h1 {
+				font-size: 2.2em;
+			}
+			
+			.constellation-grid {
+				grid-template-columns: repeat(2, 1fr);
+				gap: 15px;
+			}
+			
+			.features {
+				grid-template-columns: 1fr;
+			}
+		}
+	</style>
+</head>
+<body>
+	<div class="container">
+		<!-- 欢迎页面 -->
+		<div id="welcome" class="welcome">
+			<div class="header">
+				<h1>✨ 星座性格测试 ✨</h1>
+				<p>探索你的星象密码，了解星座背后的性格特质，发现真实的自己，指引人生方向</p>
+			</div>
+
+			<div class="features">
+				<div class="feature">
+					<h3>🔮 星座智慧</h3>
+					<p>基于千年星座文化的专业分析</p>
+				</div>
+				<div class="feature">
+					<h3>⭐ 性格解析</h3>
+					<p>深入了解你的性格特质和潜能</p>
+				</div>
+				<div class="feature">
+					<h3>🌟 人生指引</h3>
+					<p>提供针对性的人生发展建议</p>
+				</div>
+			</div>
+
+			<button class="start-btn" onclick="startTest()">开始测试</button>
+
+			<div class="warning">
+				<strong>免责声明：</strong>星座测试仅供娱乐参考，专业心理评估请咨询心理专家
+			</div>
+		</div>
+
+		<!-- 星座选择页面 -->
+		<div id="constellation-select" class="test-container">
+			<div class="header">
+				<h2>请选择你的星座</h2>
+				<p>选择你的星座，我们将为你提供个性化的性格分析</p>
+			</div>
+			
+			<div class="constellation-grid">
+				<div class="constellation-card" data-constellation="aries" onclick="selectConstellation('aries')">
+					<span class="symbol">♈</span>
+					<div class="name">白羊座</div>
+					<div class="date">3.21-4.19</div>
+				</div>
+				<div class="constellation-card" data-constellation="taurus" onclick="selectConstellation('taurus')">
+					<span class="symbol">♉</span>
+					<div class="name">金牛座</div>
+					<div class="date">4.20-5.20</div>
+				</div>
+				<div class="constellation-card" data-constellation="gemini" onclick="selectConstellation('gemini')">
+					<span class="symbol">♊</span>
+					<div class="name">双子座</div>
+					<div class="date">5.21-6.21</div>
+				</div>
+				<div class="constellation-card" data-constellation="cancer" onclick="selectConstellation('cancer')">
+					<span class="symbol">♋</span>
+					<div class="name">巨蟹座</div>
+					<div class="date">6.22-7.22</div>
+				</div>
+				<div class="constellation-card" data-constellation="leo" onclick="selectConstellation('leo')">
+					<span class="symbol">♌</span>
+					<div class="name">狮子座</div>
+					<div class="date">7.23-8.22</div>
+				</div>
+				<div class="constellation-card" data-constellation="virgo" onclick="selectConstellation('virgo')">
+					<span class="symbol">♍</span>
+					<div class="name">处女座</div>
+					<div class="date">8.23-9.22</div>
+				</div>
+				<div class="constellation-card" data-constellation="libra" onclick="selectConstellation('libra')">
+					<span class="symbol">♎</span>
+					<div class="name">天秤座</div>
+					<div class="date">9.23-10.23</div>
+				</div>
+				<div class="constellation-card" data-constellation="scorpio" onclick="selectConstellation('scorpio')">
+					<span class="symbol">♏</span>
+					<div class="name">天蝎座</div>
+					<div class="date">10.24-11.22</div>
+				</div>
+				<div class="constellation-card" data-constellation="sagittarius" onclick="selectConstellation('sagittarius')">
+					<span class="symbol">♐</span>
+					<div class="name">射手座</div>
+					<div class="date">11.23-12.21</div>
+				</div>
+				<div class="constellation-card" data-constellation="capricorn" onclick="selectConstellation('capricorn')">
+					<span class="symbol">♑</span>
+					<div class="name">摩羯座</div>
+					<div class="date">12.22-1.19</div>
+				</div>
+				<div class="constellation-card" data-constellation="aquarius" onclick="selectConstellation('aquarius')">
+					<span class="symbol">♒</span>
+					<div class="name">水瓶座</div>
+					<div class="date">1.20-2.18</div>
+				</div>
+				<div class="constellation-card" data-constellation="pisces" onclick="selectConstellation('pisces')">
+					<span class="symbol">♓</span>
+					<div class="name">双鱼座</div>
+					<div class="date">2.19-3.20</div>
+				</div>
+			</div>
+
+			<button id="continue-btn" class="start-btn" onclick="continueToTest()" disabled>继续测试</button>
+		</div>
+
+		<!-- 测试页面 -->
+		<div id="test" class="test-container">
+			<div class="progress-bar">
+				<div id="progress" class="progress"></div>
+			</div>
+			<div class="question-counter">
+				第 <span id="current-question">1</span> 题 / 共 50 题
+			</div>
+			<div id="question-container"></div>
+		</div>
+
+		<!-- 结果页面 -->
+		<div id="result" class="result-container">
+			<h2>🎉 测试完成！</h2>
+			<div class="constellation-result" id="constellation-result"></div>
+			<div class="temperament-analysis" id="temperament-analysis"></div>
+			<div class="matching-constellation" id="matching-constellation"></div>
+			<div class="realistic-match" id="realistic-match"></div>
+			<div class="result-description" id="result-description"></div>
+			<button class="start-btn" onclick="restartTest()">重新测试</button>
+		</div>
+	</div>
+
+	<script>
+		// 星座信息
+		const constellationInfo = {
+			aries: { name: '白羊座', symbol: '♈', element: '火象星座', rulingPlanet: '火星' },
+			taurus: { name: '金牛座', symbol: '♉', element: '土象星座', rulingPlanet: '金星' },
+			gemini: { name: '双子座', symbol: '♊', element: '风象星座', rulingPlanet: '水星' },
+			cancer: { name: '巨蟹座', symbol: '♋', element: '水象星座', rulingPlanet: '月亮' },
+			leo: { name: '狮子座', symbol: '♌', element: '火象星座', rulingPlanet: '太阳' },
+			virgo: { name: '处女座', symbol: '♍', element: '土象星座', rulingPlanet: '水星' },
+			libra: { name: '天秤座', symbol: '♎', element: '风象星座', rulingPlanet: '金星' },
+			scorpio: { name: '天蝎座', symbol: '♏', element: '水象星座', rulingPlanet: '冥王星' },
+			sagittarius: { name: '射手座', symbol: '♐', element: '火象星座', rulingPlanet: '木星' },
+			capricorn: { name: '摩羯座', symbol: '♑', element: '土象星座', rulingPlanet: '土星' },
+			aquarius: { name: '水瓶座', symbol: '♒', element: '风象星座', rulingPlanet: '天王星' },
+			pisces: { name: '双鱼座', symbol: '♓', element: '水象星座', rulingPlanet: '海王星' }
+		};
+
+		// 真实匹配数据（去套路化）
+		const realisticMatchData = {
+			aries: {
+				suitable: [
+					{ sign: 'gemini', reason: '白羊的直接能让双子安心，双子的幽默能化解白羊的暴脾气', challenge: '两人都三分钟热度，长期关系需要共同目标' },
+					{ sign: 'leo', reason: '火象组合，吵架像暴风雨来得快去得也快', challenge: '需要轮流做"低头"的人，否则容易冷战' },
+					{ sign: 'aquarius', reason: '白羊欣赏水瓶的独立，水瓶喜欢白羊的真实', challenge: '水瓶需要消失时，白羊要学会不追问' }
+				],
+				difficult: [
+					{ sign: 'cancer', reason: '巨蟹觉得白羊太粗鲁，白羊觉得巨蟹太敏感', advice: '巨蟹需要直接表达需求，白羊要学会温柔' },
+					{ sign: 'capricorn', reason: '白羊嫌摩羯太慢，摩羯嫌白羊太冲动', advice: '约定"冷静期"——白羊等24小时再决定，摩羯当天必须给回应' },
+					{ sign: 'virgo', reason: '白羊嫌处女太挑剔，处女嫌白羊太粗糙', advice: '白羊学会检查细节，处女接受"差不多就行"' }
+				]
+			},
+			taurus: {
+				suitable: [
+					{ sign: 'cancer', reason: '金牛提供物质安全感，巨蟹提供情绪价值', challenge: '巨蟹情绪起伏时，金牛需要多说话而不是只给钱' },
+					{ sign: 'virgo', reason: '两人都务实，吵架会列Excel表格分析', challenge: '过于理性，需要定期制造浪漫' },
+					{ sign: 'pisces', reason: '金牛的稳定让双鱼安心，双鱼的温柔软化金牛', challenge: '双鱼需要学会面对现实，金牛需要理解双鱼的幻想' }
+				],
+				difficult: [
+					{ sign: 'leo', reason: '金牛觉得leo浪费，leo觉得金牛小气', advice: '设立"娱乐基金"——leo可以挥霍但有限额' },
+					{ sign: 'aquarius', reason: '金牛要稳定，水瓶要自由，像两个频道的对话', advice: '约定"独处周"——水瓶消失时，金牛不追问去向' },
+					{ sign: 'sagittarius', reason: '金牛要计划，射手要即兴，互相觉得对方在折磨自己', advice: '大方向金牛定，小细节射手随意' }
+				]
+			},
+			gemini: {
+				suitable: [
+					{ sign: 'libra', reason: '两人都爱社交，天秤的平衡能稳住双子的跳脱', challenge: '做决定时容易纠结，需要设定"决策者轮值表"' },
+					{ sign: 'aquarius', reason: '风象组合，思维同步，一个眼神就懂对方', challenge: '太独立，需要刻意制造依赖感' },
+					{ sign: 'aries', reason: '白羊的冲动带动双子行动，双子的变通让白羊少撞墙', challenge: '热度来得快也去得快，需要共同长期目标' }
+				],
+				difficult: [
+					{ sign: 'virgo', reason: '双子嫌处女太纠结，处女嫌双子太随意', advice: '双子学会完成80%再完美，处女接受"先起飞再调整"' },
+					{ sign: 'pisces', reason: '双子用逻辑，双鱼用感觉，互相觉得对方在无理取闹', advice: '约定"情绪代码"——双鱼说"我现在的情绪值是3/10"，双子就知道该闭嘴了' },
+					{ sign: 'scorpio', reason: '双子要自由，天蝎要占有，像猫和狗的战争', advice: '天蝎给双子"报备模板"，双子学会主动汇报行踪' }
+				]
+			},
+			cancer: {
+				suitable: [
+					{ sign: 'scorpio', reason: '水象组合，能感知彼此的情绪波动', challenge: '两人都敏感，需要建立"情绪安全词"' },
+					{ sign: 'pisces', reason: '巨蟹的照顾让双鱼依赖，双鱼的温柔让巨蟹柔软', challenge: '太情绪化，需要第三方（朋友/咨询师）来调解' },
+					{ sign: 'taurus', reason: '金牛的稳定让巨蟹安心，巨蟹的细心让金牛感动', challenge: '金牛需要学会表达情感，巨蟹需要控制情绪波动' }
+				],
+				difficult: [
+					{ sign: 'libra', reason: '巨蟹要深度，天秤要和谐，巨蟹觉得天秤虚伪，天秤觉得巨蟹矫情', advice: '巨蟹直接说"我需要你此刻抱住我"，天秤学会为了巨蟹得罪其他人' },
+					{ sign: 'sagittarius', reason: '巨蟹要回家，射手要远方，像候鸟和蜗牛的对比', advice: '约定"旅行基金"——每去一个地方，必须一起布置一个"家角落"' },
+					{ sign: 'gemini', reason: '巨蟹要承诺，双子要自由，巨蟹觉得双子轻浮，双子觉得巨蟹沉重', advice: '双子给巨蟹"未来计划表"，巨蟹学会享受当下的快乐' }
+				]
+			},
+			leo: {
+				suitable: [
+					{ sign: 'sagittarius', reason: '火象组合，一起玩一起疯，射手能接住狮子的所有梗', challenge: '两人都爱面子，吵架时谁也不肯先低头' },
+					{ sign: 'libra', reason: '天秤的优雅让狮子有面子，狮子的果断帮天秤做决定', challenge: '天秤需要学会拒绝狮子，狮子需要接受天秤的社交需求' },
+					{ sign: 'gemini', reason: '双子能逗乐狮子，狮子能保护双子，像国王和弄臣的组合', challenge: '双子需要给狮子足够的关注，狮子需要允许双子偶尔"消失"' }
+				],
+				difficult: [
+					{ sign: 'scorpio', reason: '狮子要光明正大，天蝎要暗中掌控，互相觉得对方在耍阴招', advice: '狮子学会保留30%神秘感，天蝎学会直接表达需求' },
+					{ sign: 'virgo', reason: '狮子要掌声，处女要完美，狮子觉得处女在挑刺，处女觉得狮子在作秀', advice: '狮子接受"建设性批评"，处女学会当众表扬狮子' },
+					{ sign: 'capricorn', reason: '狮子要即时满足，摩羯要长期规划，互相觉得对方在浪费时间', advice: '狮子给摩羯"阶段性成果展示"，摩羯给狮子"未来蓝图"' }
+				]
+			},
+			virgo: {
+				suitable: [
+					{ sign: 'taurus', reason: '两人都务实，金牛的享受能软化处女的紧张', challenge: '太相似，需要刻意制造惊喜' },
+					{ sign: 'capricorn', reason: '工作搭档型情侣，能一起制定十年计划', challenge: '太理性，需要约定"情绪表达日"' },
+					{ sign: 'cancer', reason: '巨蟹的温柔让处女放松，处女的条理让巨蟹安心', challenge: '处女需要接受巨蟹的情绪化，巨蟹需要理解处女的挑剔' }
+				],
+				difficult: [
+					{ sign: 'sagittarius', reason: '处女要细节，射手要大局，互相觉得对方在钻牛角尖', advice: '处女学会"差不多就行"，射手学会"重要事情说三遍"' },
+					{ sign: 'leo', reason: '处女要低调，leo要高调，处女觉得leo爱出风头，leo觉得处女扫兴', advice: 'leo接受处女的"私下表扬"，处女学会在朋友圈晒leo送的礼物' },
+					{ sign: 'pisces', reason: '处女要现实，双鱼要浪漫，互相觉得对方生活在平行宇宙', advice: '约定"现实日"和"浪漫日"——比如周三必须谈钱，周日必须谈诗' }
+				]
+			},
+			libra: {
+				suitable: [
+					{ sign: 'gemini', reason: '风象组合，聊天能聊三天三夜，社交场合配合默契', challenge: '做决定时容易纠结，需要设定"决策者轮值表"' },
+					{ sign: 'aquarius', reason: '都尊重彼此独立，像朋友又像恋人', challenge: '太独立，需要刻意制造依赖感' },
+					{ sign: 'leo', reason: 'leo给天秤面子，天秤给leo舞台，像明星和经纪人的组合', challenge: '天秤需要学会拒绝他人，leo需要接受天秤的"中央空调"属性' }
+				],
+				difficult: [
+					{ sign: 'cancer', reason: '天秤要和谐，巨蟹要深度，天秤觉得巨蟹小题大做，巨蟹觉得天秤虚伪', advice: '巨蟹直接说"我现在需要安慰而不是建议"，天秤学会为了巨蟹得罪其他人' },
+					{ sign: 'capricorn', reason: '天秤要优雅，摩羯要效率，天秤觉得摩羯粗鲁，摩羯觉得天秤浪费时间', advice: '约定"效率时间"和"优雅时间"——比如工作餐效率，约会必须优雅' },
+					{ sign: 'scorpio', reason: '天秤要平衡，天蝎要极端，互相觉得对方在走钢丝', advice: '天蝎给天秤"决策权"，天秤接受天蝎的"非黑即白"表达方式' }
+				]
+			},
+			scorpio: {
+				suitable: [
+					{ sign: 'cancer', reason: '水象组合，能读懂彼此的沉默，巨蟹的温柔软化天蝎的尖锐', challenge: '太敏感，需要建立"情绪防火墙"' },
+					{ sign: 'pisces', reason: '天蝎的保护和双鱼的依赖完美匹配，像鲨鱼和海葵', challenge: '双鱼需要学会独立，天蝎需要控制占有欲' },
+					{ sign: 'virgo', reason: '处女的条理让天蝎安心，天蝎的深度让处女着迷', challenge: '处女需要接受天蝎的极端，天蝎需要理解处女的挑剔' }
+				],
+				difficult: [
+					{ sign: 'leo', reason: '天蝎要暗中掌控，leo要光明正大，像间谍和明星的对决', advice: 'leo接受天蝎的"调查"但要求透明，天蝎给leo"舞台"但保留后台观察权' },
+					{ sign: 'aquarius', reason: '天蝎要占有，水瓶要自由，像猫和鸟的追逐', advice: '约定"报告制度"——水瓶定期报备，天蝎减少追问' },
+					{ sign: 'gemini', reason: '天蝎要深度，双子要广度，互相觉得对方在浪费时间', advice: '双子给天蝎"深度对话时间"，天蝎接受双子的"跳跃式思维"' }
+				]
+			},
+			sagittarius: {
+				suitable: [
+					{ sign: 'aries', reason: '火象组合，一起冲动一起后悔，但从不记仇', challenge: '需要共同储蓄账户，否则月底会吃土' },
+					{ sign: 'leo', reason: 'leo给射手舞台，射手带leo冒险，像国王和探险家的组合', challenge: '需要轮流做"理智担当"' },
+					{ sign: 'aquarius', reason: '都热爱自由，像两个独立星球的联盟', challenge: '需要约定"回家时间"' }
+				],
+				difficult: [
+					{ sign: 'virgo', reason: '射手要即兴，处女要计划，射手觉得处女龟毛，处女觉得射手不靠谱', advice: '大方向处女定（如必须存多少钱），小细节射手随意' },
+					{ sign: 'cancer', reason: '射手要远方，巨蟹要回家，像候鸟和蜗牛的对比', advice: '约定"旅行基金"——每去一个地方，必须一起布置一个"家角落"' },
+					{ sign: 'taurus', reason: '射手要变化，金牛要稳定，互相觉得对方在折磨自己', advice: '金牛接受"小变化"（如换餐厅），射手接受"大框架"（如必须买房）' }
+				]
+			},
+			capricorn: {
+				suitable: [
+					{ sign: 'taurus', reason: '两人都务实，能一起存首付，一起骂房价', challenge: '太闷，需要约定"娱乐预算"' },
+					{ sign: 'virgo', reason: '工作搭档型，能一起制定十年计划并执行', challenge: '太理性，需要"情绪表达练习"' },
+					{ sign: 'scorpio', reason: '都重视深度和忠诚，像商业伙伴加人生伴侣', challenge: '太严肃，需要学会放松' }
+				],
+				difficult: [
+					{ sign: 'aries', reason: '摩羯要长期规划，白羊要即时满足，互相觉得对方在浪费时间', advice: '白羊给摩羯"阶段性成果"，摩羯给白羊"即时奖励"' },
+					{ sign: 'leo', reason: '摩羯要低调，leo要高调，摩羯觉得leo浮夸，leo觉得摩羯无趣', advice: '摩羯学会在朋友圈晒leo送的礼物，leo接受摩羯的"实用主义"' },
+					{ sign: 'gemini', reason: '摩羯要确定，双子要变化，互相觉得对方不靠谱', advice: '约定"变化范围"——比如职业可以变，但必须在同一行业' }
+				]
+			},
+			aquarius: {
+				suitable: [
+					{ sign: 'gemini', reason: '风象组合，思维同步，能一起吐槽世界', challenge: '太独立，需要刻意制造依赖感' },
+					{ sign: 'libra', reason: '都追求和谐，像两个外交官的联盟', challenge: '做决定时容易纠结，需要设定"决策者轮值表"' },
+					{ sign: 'sagittarius', reason: '都热爱自由，像两个独立星球的联盟', challenge: '需要约定"回家时间"' }
+				],
+				difficult: [
+					{ sign: 'taurus', reason: '水瓶要变化，金牛要稳定，像闪电和大地的对抗', advice: '金牛接受"小变化"（如换发型），水瓶接受"大框架"（如必须签合同）' },
+					{ sign: 'scorpio', reason: '水瓶要自由，天蝎要占有，像风和墙的较量', advice: '约定"报告制度"——水瓶定期报备，天蝎减少追问' },
+					{ sign: 'leo', reason: '水瓶要平等，leo要主角，互相觉得对方抢戏', advice: '约定"主角时间"——比如聚会时leo是主角，回家水瓶是主角' }
+				]
+			},
+			pisces: {
+				suitable: [
+					{ sign: 'cancer', reason: '水象组合，能一起哭一起笑，情绪同步率90%', challenge: '太敏感，需要建立"情绪安全词"' },
+					{ sign: 'scorpio', reason: '天蝎的保护和双鱼的依赖完美匹配', challenge: '双鱼需要学会独立，天蝎需要控制占有欲' },
+					{ sign: 'taurus', reason: '金牛的现实让双鱼落地，双鱼的想象让金牛放松', challenge: '金牛需要接受双鱼的幻想，双鱼需要理解金牛的现实' }
+				],
+				difficult: [
+					{ sign: 'gemini', reason: '双鱼要感觉，双子要逻辑，互相觉得对方在胡说八道', advice: '约定"感觉日"和"逻辑日"——比如周三必须谈感受，周日可以谈理论' },
+					{ sign: 'sagittarius', reason: '双鱼要深度，射手要广度，互相觉得对方在浪费时间', advice: '射手给双鱼"深度对话时间"，双鱼接受射手的"跳跃式思维"' },
+					{ sign: 'virgo', reason: '双鱼要浪漫，处女要完美，互相觉得对方在制造麻烦', advice: '处女接受"差不多就行"，双鱼接受"实用浪漫"（如实用礼物加手写卡片）' }
+				]
+			}
+		};
+
+		let currentQuestion = 0;
+		let answers = [];
+		let selectedConstellation = '';
+
+		function startTest() {
+			document.getElementById('welcome').style.display = 'none';
+			document.getElementById('constellation-select').style.display = 'block';
+		}
+
+		function selectConstellation(constellation) {
+			selectedConstellation = constellation;
+			
+			document.querySelectorAll('.constellation-card').forEach(card => {
+				card.classList.remove('selected-constellation');
+			});
+			document.querySelector(`[data-constellation="${constellation}"]`).classList.add('selected-constellation');
+			
+			document.getElementById('continue-btn').disabled = false;
+		}
+
+		function continueToTest() {
+			if (!selectedConstellation) {
+				alert('请选择一个星座');
+				return;
+			}
+			
+			document.getElementById('constellation-select').style.display = 'none';
+			document.getElementById('test').style.display = 'block';
+			showQuestion();
+		}
+
+		function showQuestion() {
+			const questionContainer = document.getElementById('question-container');
+			const progress = document.getElementById('progress');
+			const currentQuestionSpan = document.getElementById('current-question');
+			
+			currentQuestionSpan.textContent = currentQuestion + 1;
+			progress.style.width = ((currentQuestion + 1) / questions.length * 100) + '%';
+			
+			const question = questions[currentQuestion];
+			let html = `
+				<div class="question">
+					<h3>${currentQuestion + 1}. ${question.question}</h3>
+					<div class="options">
+			`;
+			
+			question.options.forEach((option, index) => {
+				html += `
+					<div class="option ${answers[currentQuestion] === index ? 'selected' : ''}" 
+						 onclick="selectOption(${index})">
+						${option}
+					</div>
+				`;
+			});
+			
+			html += '</div></div>';
+			questionContainer.innerHTML = html;
+		}
+
+		function selectOption(index) {
+			answers[currentQuestion] = index;
+			
+			showQuestion();
+			
+			if (currentQuestion < questions.length - 1) {
+				currentQuestion++;
+				showQuestion();
+			} else {
+				showResult();
+			}
+		}
+
+		function getRealisticMatches(sunSign) {
+			return realisticMatchData[sunSign] || { suitable: [], difficult: [] };
+		}
+
+		function analyzeTemperament(answers) {
+			let temperScore = 0;
+			const temperQuestions = [5, 11, 15, 22, 24, 30, 35, 40, 45];
+			
+			temperQuestions.forEach(qIndex => {
+				if (answers[qIndex] !== undefined) {
+					temperScore += answers[qIndex];
+				}
+			});
+			
+			const avgTemperScore = temperScore / temperQuestions.length;
+			
+			if (avgTemperScore <= 1) return '温和型';
+			if (avgTemperScore <= 2) return '平衡型';
+			if (avgTemperScore <= 3) return '激情型';
+			return '爆发型';
+		}
+
+		function showResult() {
+			document.getElementById('test').style.display = 'none';
+			document.getElementById('result').style.display = 'block';
+			
+			const constellation = constellationInfo[selectedConstellation];
+			let score = 0;
+			answers.forEach(answer => {
+				score += answer;
+			});
+			
+			const avgScore = score / answers.length;
+			const temperType = analyzeTemperament(answers);
+			
+			// 性格类型判断
+			let personalityType, description, traits;
+			if (avgScore <= 0.5) {
+				personalityType = "典型" + constellation.name;
+				description = `你展现了${constellation.name}的核心特质：${constellation.element.includes('火') ? '直接、热情、行动力强' : constellation.element.includes('土') ? '务实、稳定、责任感强' : constellation.element.includes('风') ? '灵活、善沟通、适应力强' : '敏感、直觉强、富有同情心'}。`;
+				traits = ['核心特质明显', '行为模式典型', '表达方式直接', '价值观鲜明'];
+			} else if (avgScore <= 1.5) {
+				personalityType = "标准" + constellation.name;
+				description = `你具有${constellation.name}的标准特征，在保持本星座特性的同时，也展现出良好的适应性和平衡感。`;
+				traits = ['特质均衡', '适应良好', '表达适度', '行为稳定'];
+			} else if (avgScore <= 2.5) {
+				personalityType = "温和" + constellation.name;
+				description = `你展现出温和的${constellation.name}特质，虽然属于${constellation.element}，但你的性格更加圆润，不会过于极端。`;
+				traits = ['性格温和', '特质内敛', '表现稳重', '善于调和'];
+			} else {
+				personalityType = "隐性" + constellation.name;
+				description = `你具有隐性的${constellation.name}特质，虽然属于${constellation.element}，但你的星座特征不太明显，更多体现在内在思维和情感层面。`;
+				traits = ['特质深藏', '表现低调', '善于观察', '内在丰富'];
+			}
+			
+			// 获取匹配数据
+			const matches = getRealisticMatches(selectedConstellation);
+			
+			// 显示主要结果
+			document.getElementById('constellation-result').innerHTML = `
+				<span class="symbol">${constellation.symbol}</span>
+				<div class="name">${personalityType}</div>
+				<div class="element">${constellation.element} · 守护星：${constellation.rulingPlanet}</div>
+			`;
+			
+			// 原有匹配星座展示（保持UI不变）
+			const matchHtml = `
+				<h3>💕 最佳星座匹配</h3>
+				<div class="match-grid">
+					${matches.suitable.map(match => `
+						<div class="match-item">
+							<span class="symbol">${constellationInfo[match.sign].symbol}</span>
+							<div class="name">${constellationInfo[match.sign].name}</div>
+							<div class="compatibility">非常合适</div>
+						</div>
+					`).join('')}
+				</div>
+			`;
+			document.getElementById('matching-constellation').innerHTML = matchHtml;
+			
+			// 脾气分析（保持原有UI）
+			const temperHtml = `
+				<h3>⚡ 脾气特质分析</h3>
+				<div class="temperament-grid">
+					<div class="temperament-item">
+						<div class="level" style="color: ${temperType === '爆发型' ? '#d63031' : temperType === '激情型' ? '#e17055' : temperType === '平衡型' ? '#fdcb6e' : '#00b894'}">${temperType}</div>
+						<div class="trait">情绪模式</div>
+						<div class="description">${temperType === '爆发型' ? '情绪强烈，需要学会调节' : temperType === '激情型' ? '情绪波动较大，容易激动' : temperType === '平衡型' ? '情绪适中，能够自控' : '情绪稳定，不易发怒'}</div>
+					</div>
+					<div class="temperament-item">
+						<div class="level" style="color: #74b9ff">压力应对</div>
+						<div class="trait">应对方式</div>
+						<div class="description">${constellation.element.includes('火') ? '通过行动释放压力' : constellation.element.includes('土') ? '通过具体事务缓解焦虑' : constellation.element.includes('风') ? '通过沟通交流来排解' : '通过情感表达来释放'}</div>
+					</div>
+					<div class="temperament-item">
+						<div class="level" style="color: #a29bfe">恢复时间</div>
+						<div class="trait">情绪恢复</div>
+						<div class="description">${temperType === '爆发型' ? '需要较长时间平复' : temperType === '激情型' ? '需要适度时间调整' : temperType === '平衡型' ? '能够快速恢复' : '几乎不受影响'}</div>
+					</div>
+					<div class="temperament-item">
+						<div class="level" style="color: #fd79a8">表达方式</div>
+						<div class="trait">表达风格</div>
+						<div class="description">${constellation.element.includes('火') ? '直接表达，不掩饰' : constellation.element.includes('土') ? '内敛表达，注重实际' : constellation.element.includes('风') ? '理性表达，善于沟通' : '感性表达，富有同情'}</div>
+					</div>
+				</div>
+			`;
+			document.getElementById('temperament-analysis').innerHTML = temperHtml;
+			
+			// 新增：真实匹配分析（隐藏在原有UI风格下）
+			const realisticMatchHtml = `
+				<div style="margin-top: 30px; padding: 20px; background: rgba(255,255,255,0.1); border-radius: 15px;">
+					<h4 style="color: white; margin-bottom: 15px;">🔍 真实关系分析</h4>
+					<div style="font-size: 0.9em; line-height: 1.6;">
+						${matches.suitable.map(match => `
+							<div style="margin-bottom: 10px;">
+								<strong>${constellationInfo[match.sign].name}：</strong>
+								${match.reason} <span style="color: #feca57;">挑战：${match.challenge}</span>
+							</div>
+						`).join('')}
+						<hr style="margin: 15px 0; opacity: 0.3;">
+						<div style="font-size: 0.85em; opacity: 0.8;">
+							没有"不合适"的星座，只有不愿意磨合的人。每段关系都需要理解、沟通和妥协。
+						</div>
+					</div>
+				</div>
+			`;
+			document.getElementById('realistic-match').innerHTML = realisticMatchHtml;
+			
+			// 详细描述
+			document.getElementById('result-description').innerHTML = `
+				<h3>🌟 深度性格分析</h3>
+				<p>${description}</p>
+				
+				<h3>💎 核心特质</h3>
+				<div class="traits-list">
+					${traits.map(trait => `<div class="trait-item">${trait}</div>`).join('')}
+				</div>
+				
+				<h3>🎯 发展建议</h3>
+				<ul style="color: #666; line-height: 1.8;">
+					<li>保持自我认知，发挥星座优势</li>
+					<li>学会平衡，避免走向极端</li>
+					<li>与他人和谐相处，互相理解</li>
+					<li>持续成长，不断完善自我</li>
+				</ul>
+				
+				<h3>⚖️ 情绪管理建议</h3>
+				<p>基于你的脾气分析，建议你：${temperType === '爆发型' ? '学习情绪调节技巧，如深呼吸、冥想等方法。' : temperType === '激情型' ? '重要决定前给自己冷静期，避免冲动行为。' : temperType === '平衡型' ? '保持现有的情绪管理能力，适当帮助他人。' : '继续保持稳定的情绪状态，成为他人的依靠。'}</p>
+			`;
+		}
+
+		function restartTest() {
+			currentQuestion = 0;
+			answers = [];
+			selectedConstellation = '';
+			document.getElementById('result').style.display = 'none';
+			document.getElementById('welcome').style.display = 'block';
+			document.getElementById('constellation-select').style.display = 'none';
+			document.getElementById('test').style.display = 'none';
+			document.getElementById('continue-btn').disabled = true;
+			
+			document.querySelectorAll('.constellation-card').forEach(card => {
+				card.classList.remove('selected-constellation');
+			});
+		}
+
+		// 50道性格与脾气测试题目
+		const questions = [
+			{
+				question: "当朋友突然取消重要约会时，你的第一反应是：",
+				options: ["立即发火，表达不满", "内心生气但表面平静", "理解并接受，询问原因", "完全不在意，转移注意力"]
+			},
+			{
+				question: "面对工作压力，你通常的应对方式是：",
+				options: ["直接面对，压力越大动力越强", "默默承受，独自解决", "寻求他人帮助和支持", "感到焦虑，想要逃避"]
+			},
+			{
+				question: "在争论中，当对方观点与你完全相反时，你会：",
+				options: ["坚持己见，争论到底", "暂时退让，但内心不服", "尝试理解对方观点", "避免冲突，转移话题"]
+			},
+			{
+				question: "你的作息规律性是：",
+				options: ["非常规律，严格执行计划", "大体规律，偶尔熬夜", "比较随意，看心情而定", "完全没有规律，昼夜颠倒"]
+			},
+			{
+				question: "当有人当面批评你时，你的情绪反应是：",
+				options: ["立即反驳，情绪激动", "表面接受，内心愤怒", "冷静思考，有选择接受", "虚心接受，感谢建议"]
+			},
+			{
+				question: "对于突发事件，你的处理风格是：",
+				options: ["立即行动，果断处理", "冷静分析，制定计划", "寻求他人帮助和建议", "感到慌乱，不知所措"]
+			},
+			{
+				question: "在团队合作中，你更倾向于：",
+				options: ["主导全局，指挥他人", "积极参与，提出建议", "配合执行，完成任务", "保持低调，随波逐流"]
+			},
+			{
+				question: "你对新环境适应速度：",
+				options: ["立即适应，如鱼得水", "需要几天时间适应", "适应较慢，需要一个月", "很难适应，总是怀念旧环境"]
+			},
+			{
+				question: "当计划被迫改变时，你的适应时间是：",
+				options: ["很难接受，需要很久", "需要几天适应", "很快适应，灵活调整", "立即适应，享受变化"]
+			},
+			{
+				question: "你表达情感的方式是：",
+				options: ["直接表达，不掩饰", "适度表达，看场合而定", "比较内敛，很少表达", "完全压抑，不表露情感"]
+			},
+			{
+				question: "遇到交通堵塞时，你的情绪状态是：",
+				options: ["非常烦躁，频繁按喇叭", "有些着急，但能控制", "平静接受，利用时间思考", "完全不在意，享受独处"]
+			},
+			{
+				question: "对于他人的成功，你的态度是：",
+				options: ["真心祝贺，学习经验", "表面祝贺，内心嫉妒", "感到压力，激发竞争心", "无动于衷，与我无关"]
+			},
+			{
+				question: "你的决策速度通常是：",
+				options: ["立即决定，凭直觉", "快速决定，但会思考", "需要几天时间考虑", "犹豫不决，难以决定"]
+			},
+			{
+				question: "当朋友向你倾诉烦恼时，你会：",
+				options: ["立即给出解决方案", "耐心倾听，给予安慰", "分享自己的类似经历", "感到不知所措，无法帮助"]
+			},
+			{
+				question: "面对失败，你的情绪恢复时间是：",
+				options: ["需要很久，难以释怀", "需要几天，慢慢调整", "很快恢复，总结经验", "立即恢复，不受影响"]
+			},
+			{
+				question: "你对物质生活的态度：",
+				options: ["追求高品质，不惜花费", "适度追求，量力而行", "够用就行，不太在意", "完全不在意，极简生活"]
+			},
+			{
+				question: "在公共场合被冒犯时，你会：",
+				options: ["立即反击，维护尊严", "内心愤怒，表面冷静", "礼貌回应，避免冲突", "默默忍受，事后生气"]
+			},
+			{
+				question: "你的创新意识强度：",
+				options: ["极强，经常有新想法", "较强，偶尔有创意", "一般，很少创新", "很弱，喜欢传统方式"]
+			},
+			{
+				question: "对于时间观念，你：",
+				options: ["非常严格，从不迟到", "比较重视，基本准时", "一般，偶尔迟到", "很弱，经常迟到"]
+			},
+			{
+				question: "当被人误解时，你的反应是：",
+				options: ["立即辩解，情绪激动", "耐心解释，澄清事实", "感到委屈，默默承受", "懒得解释，随它去"]
+			},
+			{
+				question: "你对亲密关系的期待是：",
+				options: ["激情浪漫，充满惊喜", "稳定安全，相互支持", "精神交流，深度理解", "自由空间，保持独立"]
+			},
+			{
+				question: "面对竞争，你的态度是：",
+				options: ["兴奋期待，喜欢挑战", "认真对待，尽力而为", "感到压力，被动参与", "回避竞争，避免冲突"]
+			},
+			{
+				question: "你的独处能力：",
+				options: ["非常享受，需要独处时间", "可以接受，适度独处", "不太喜欢，需要陪伴", "很害怕独处，必须有人陪"]
+			},
+			{
+				question: "当计划被迫改变时，你的适应时间是：",
+				options: ["很难接受，需要很久", "需要几天适应", "很快适应，灵活调整", "立即适应，享受变化"]
+			},
+			{
+				question: "你对权威的态度：",
+				options: ["挑战权威，坚持己见", "尊重权威，但保持独立", "服从权威，很少质疑", "害怕权威，完全服从"]
+			},
+			{
+				question: "你的表达能力：",
+				options: ["非常出色，善于沟通", "较好，基本能表达", "一般，经常词不达意", "很差，无法表达想法"]
+			},
+			{
+				question: "对于帮助他人，你：",
+				options: ["主动热心，有求必应", "量力而行，有选择帮助", "偶尔帮助，看关系而定", "很少主动帮助他人"]
+			},
+			{
+				question: "你的责任心强度：",
+				options: ["极强，总是尽职尽责", "较强，能承担责任", "一般，有时会逃避", "很弱，经常推卸责任"]
+			},
+			{
+				question: "面对批评，你的情绪反应强度是：",
+				options: ["非常强烈，立即反驳", "比较强烈，内心不服", "适度反应，有选择接受", "几乎没有反应，虚心接受"]
+			},
+			{
+				question: "你对变化的接受程度：",
+				options: ["兴奋期待，积极拥抱", "谨慎接受，逐步适应", "比较抗拒，需要时间", "强烈抗拒，不愿改变"]
+			},
+			{
+				question: "你的幽默感：",
+				options: ["非常出色，经常让人开心", "较好，偶尔开玩笑", "一般，不太会幽默", "很差，完全没有幽默感"]
+			},
+			{
+				question: "对于规则和约束，你：",
+				options: ["严格遵守，认为必要", "大体遵守，灵活处理", "觉得束缚，经常突破", "完全无视，我行我素"]
+			},
+			{
+				question: "你的耐心程度：",
+				options: ["很有耐心，能长期坚持", "一般，适度耐心", "较急躁，缺乏耐心", "非常急躁，难以忍受"]
+			},
+			{
+				question: "当遇到不公正待遇时，你会：",
+				options: ["立即反抗，据理力争", "内心愤怒，表面冷静", "寻求帮助，理性解决", "默默忍受，避免冲突"]
+			},
+			{
+				question: "你对学习和成长的态度：",
+				options: ["积极主动，持续学习", "有需要时认真学习", "被动学习，完成任务", "抗拒学习，能拖就拖"]
+			},
+			{
+				question: "你的独立性：",
+				options: ["完全独立，不依赖他人", "基本独立，偶尔求助", "比较依赖，需要支持", "严重依赖，无法独立"]
+			},
+			{
+				question: "面对压力，你的情绪稳定性是：",
+				options: ["很容易崩溃，情绪失控", "感到很大压力，但能控制", "适度压力，能够应对", "几乎不受影响，稳定如山"]
+			},
+			{
+				question: "你对细节的关注度：",
+				options: ["极度关注，追求完美", "比较关注，注重质量", "一般关注，差不多就行", "完全不关注，粗枝大叶"]
+			},
+			{
+				question: "你的宽容度：",
+				options: ["非常宽容，能接纳一切", "比较宽容，对亲近的人宽容", "一般，有选择性宽容", "很计较，很难原谅他人"]
+			},
+			{
+				question: "对于金钱管理，你：",
+				options: ["精打细算，有详细规划", "理性消费，有储蓄习惯", "比较随意，不太计划", "经常冲动消费，缺乏规划"]
+			},
+			{
+				question: "你的冒险精神：",
+				options: ["极强，喜欢刺激体验", "较强，适度冒险", "较弱，喜欢安全", "很弱，完全不愿冒险"]
+			},
+			{
+				question: "当被人背叛时，你的反应强度是：",
+				options: ["极度愤怒，无法原谅", "非常生气，需要很久释怀", "比较生气，但会尝试理解", "适度失望，能够原谅"]
+			},
+			{
+				question: "你对生活的热情度：",
+				options: ["极度热情，充满活力", "比较热情，积极向上", "一般，平平淡淡", "很低，消极悲观"]
+			},
+			{
+				question: "你的同理心：",
+				options: ["极强，能完全感受他人情绪", "较强，能理解他人感受", "一般，偶尔换位思考", "很弱，很少考虑他人"]
+			},
+			{
+				question: "对于过去的事情，你：",
+				options: ["经常回忆，难以释怀", "偶尔回忆，有些遗憾", "很少回忆，向前看", "从不回忆，完全放下"]
+			},
+			{
+				question: "你的自我认知清晰度：",
+				options: ["非常清晰，了解自己", "比较清晰，基本了解", "有些模糊，不太确定", "很模糊，不了解自己"]
+			},
+			{
+				question: "面对成功，你的态度是：",
+				options: ["谦虚谨慎，继续努力", "适度庆祝，保持清醒", "骄傲自满，停滞不前", "无动于衷，不以为然"]
+			}
+		];
+	</script>
+</body>
+</html>
